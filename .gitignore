@@ -1,0 +1,23 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.swp
+TestResults/
+coverage*/
+*.trx
+
+## Məxfi məlumatlar — HEÇ VAXT commit edilmir
+.env
+*.pfx
+*.key
+appsettings.*.local.json
+secrets.json
+
+## OS
+.DS_Store
+Thumbs.db
