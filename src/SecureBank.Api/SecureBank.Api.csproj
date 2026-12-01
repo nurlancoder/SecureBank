@@ -24,7 +24,7 @@
     <!-- Bütün Microsoft.IdentityModel.* paketləri eyni versiyada (CVE-2024-21319: < 7.1.2 həssasdır) -->
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="7.7.3" />
     <!-- Tranzitiv System.Formats.Asn1 5.0.0 → 8.0.2 (CVE-2024-38095, DoS) -->
-    <PackageReference Include="System.Formats.Asn1" Version="8.0.2" />
+    <PackageReference Include="System.Formats.Asn1" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>
