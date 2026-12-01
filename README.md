@@ -64,7 +64,7 @@ DFD notasiyası: proses — dairə, məlumat anbarı — iki paralel xətt, xari
 
 ### 1. Depunu klonlayın
 ```bash
-git clone https://github.com/<istifadəçi-adınız>/SecureBank.git
+git clone https://github.com/nurlancoder/SecureBank.git
 cd SecureBank
 ```
 
