@@ -184,6 +184,20 @@ Gözlənilən nəticə:
 ```
 Əl ilə sınaq üçün: [`docs/demo.http`](docs/demo.http) (VS 2022 / Rider / VS Code REST Client).
 
+Eyni ssenari **Swagger UI** üzərindən də addım-addım yoxlanılıb — ekran görüntüləri [`docs/screenshots/swagger/`](docs/screenshots/swagger/):
+
+| Addım | Əməliyyat | Nəticə |
+|---|---|---|
+| a–b | `POST /api/auth/login` (alice) + Authorize | 200, JWT token |
+| c | `GET /api/accounts` | 200 — 100 AZN + 50 USD |
+| d | `POST /api/transfers` (yeni `Idempotency-Key`) | 201 Created |
+| e | Eyni sorğu, eyni açar | 201 + `Idempotent-Replayed: true`, balans bir dəfə azaldı (90.00) |
+| f | `amount: -5` | 400 ProblemDetails |
+| g | Bob-un hesabı Alice ilə | 404 (IDOR) |
+| h | Tokensiz `GET /api/accounts` | 401 |
+| i | Admin → `audit-logs/verify` | `isValid: true` |
+| j | Admin → `POST /api/demo/reset` | 200, balanslar bərpa olundu |
+
 > ⚠ `/api/demo/vulnerable/*` endpoint-ləri **yalnız** `Development`/`Testing` mühitində və
 > `DemoMode:EnableVulnerableEndpoints=true` olduqda işləyir. Production-da 404 qaytarır (test CFG-01).
 
