@@ -52,6 +52,13 @@ jobs:
       - name: Tests (security & integration)
         run: dotnet test --no-build -c Release --logger "trx;LogFileName=results.trx" --logger "console;verbosity=normal"
 
+      - name: Tests under Azerbaijani regional settings (decimal comma)
+        env:
+          LANG: az_AZ.UTF-8
+          LC_ALL: az_AZ.UTF-8
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "false"
+        run: dotnet test --no-build -c Release
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
