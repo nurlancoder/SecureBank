@@ -1,0 +1,24 @@
+# Lokal inkişaf və test üçün PostgreSQL.
+# İşə salmaq:  docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: securebank-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: securebank
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env faylinda teyin edilmelidir}
+      POSTGRES_DB: securebank
+    ports:
+      - "127.0.0.1:5432:5432"   # yalnız lokal maşından əlçatan
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securebank -d securebank"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
