@@ -11,6 +11,21 @@ Layihənin məqsədi **Race Condition, TOCTOU, Idempotency, IDOR** və maliyyə 
 > Yalnız biri uğurlu olmalı, balans mənfi olmamalıdır. Eyni köçürmənin təkrar göndərilməsi yeni ödəniş yaratmamalıdır.
 > **Nəticə:** 59/59 təhlükəsizlik və inteqrasiya testi uğurludur (real PostgreSQL üzərində).
 
+## Threat modeling
+
+Dərsdə keçilmiş metodologiya ilə: Threat Modeling Manifestosunun dörd sualı və altı addımlı proses.
+
+| Addım | Nəticə | Fayl |
+|---|---|---|
+| 1. Sistem və aktivlər | 7 aktiv | Hesabat, 4.1 |
+| 2. Sistemin modeli (DFD) | Səviyyə 0 və 1: 6 proses, 5 anbar, 20 axın, 2 etibar sərhədi | [`dfd-level0.png`](docs/diagrams/dfd-level0.png), [`dfd-level1.png`](docs/diagrams/dfd-level1.png) |
+| 3. Təhdidlər (STRIDE-per-element) | 21 təhdid | Hesabat, 5.2–5.3 |
+| 4. Risk (Ehtimal × Təsir) | 12 yüksək, 8 orta, 1 aşağı | [`risk-matrix.png`](docs/diagrams/risk-matrix.png) |
+| 5. Müdafiə | Hər təhdid üçün mexanizm | Hesabat, 5.5 |
+| 6. Yoxlama | Hər təhdid testlə əlaqələndirilib | `tests/` |
+
+DFD notasiyası: proses — dairə, məlumat anbarı — iki paralel xətt, xarici obyekt — kvadrat, axın — ox, etibar sərhədi — qırıq xətt ([`dfd-legend.png`](docs/diagrams/dfd-legend.png)).
+
 ---
 
 ## Mündəricat

@@ -1,29 +1,22 @@
-digraph DFD0 {
-  graph [rankdir=LR, fontname="Inter", fontsize=20, labelloc=t, label="DFD Səviyyə 0 — Kontekst diaqramı: SecureBank API\n ", pad=0.4, nodesep=0.8, ranksep=1.4, bgcolor="white"];
-  node  [fontname="Inter", fontsize=13];
-  edge  [fontname="Inter", fontsize=11, color="#455A64", fontcolor="#263238"];
-
-  customer [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Müştəri\n(Customer)", width=1.8, height=0.9];
-  admin    [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Bank operatoru\n(Admin)", width=1.8, height=0.9];
-  auditor  [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Daxili auditor\n(Auditor)", width=1.8, height=0.9];
-
-  subgraph cluster_tb {
-    label="Etibar sərhədi: server (HTTPS + JWT)"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
-    api [shape=circle, style="filled,bold", fillcolor="#FFF3E0", color="#E65100", label="0\nSecureBank\nAPI", width=2.2, fixedsize=true, fontsize=15];
-  }
-
-  subgraph cluster_db {
-    label="Etibar sərhədi: verilənlər bazası"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
-    db [shape=record, style="filled", fillcolor="#E8F5E9", color="#2E7D32", label="D | PostgreSQL\n(users, accounts, transfers,\nledger, idempotency, audit)"];
-  }
-  secrets [shape=record, style="filled", fillcolor="#F3E5F5", color="#6A1B9A", label="S | Məxfi konfiqurasiya\n(user-secrets / env)"];
-
-  customer -> api [label="giriş, köçürmə sorğusu\n+ Idempotency-Key"];
-  api -> customer [label="JWT, hesablar,\nköçürmə nəticəsi"];
-  admin -> api [label="kassa mədaxili\n(deposit)"];
-  auditor -> api [label="audit sorğusu,\nbütövlük yoxlaması"];
-  api -> auditor [label="audit jurnalı"];
-  api -> db [label="parametrli SQL\n(tranzaksiya + kilid)"];
-  db -> api [label="nəticələr"];
-  secrets -> api [label="JWT açarı, HMAC açarı,\nDB bağlantısı"];
+digraph L0 {
+  graph [fontname="Inter", pad=0.35, newrank=true, bgcolor="white"];
+  node [fontname="Inter", fontcolor="#1F2328"];
+  edge [fontname="Inter", fontsize=10.5, color="#3D4654", fontcolor="#1F2328", arrowsize=0.75, penwidth=1.1];
+  graph [rankdir=LR, nodesep=0.55, ranksep=1.25];
+  customer [shape=box, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.45, height=1.15, fontsize=13, label="Müştəri"];
+  admin [shape=box, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.45, height=1.15, fontsize=13, label="Bank\noperatoru\n(Admin)"];
+  auditor [shape=box, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.45, height=1.15, fontsize=13, label="Daxili\nauditor"];
+  subgraph cluster_tb1 { label="TB1 · Etibar sərhədi: İnternet → server"; style="dashed"; color="#B42318"; penwidth=1.6; fontcolor="#B42318"; fontsize=12; labeljust=l;
+    api [shape=circle, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.55, fontsize=12.5, width=2.0, fontsize=14, label="0.0\nSecureBank\nAPI"]; }
+  subgraph cluster_tb2 { label="TB2 · Etibar sərhədi: verilənlər bazası"; style="dashed"; color="#B42318"; penwidth=1.6; fontcolor="#B42318"; fontsize=12; labeljust=l;
+    db [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" COLOR="#1B2A41"><TR><TD SIDES="TB" CELLPADDING="9" WIDTH="150"><FONT POINT-SIZE="13"><B>D</B>   PostgreSQL: users, accounts, transfers,<BR/>ledger, idempotency, audit_logs</FONT></TD></TR></TABLE>>, shape=plain]; }
+  cfg [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" COLOR="#1B2A41"><TR><TD SIDES="TB" CELLPADDING="9" WIDTH="150"><FONT POINT-SIZE="13"><B>S</B>   Məxfi konfiqurasiya<BR/>(user-secrets / env)</FONT></TD></TR></TABLE>>, shape=plain];
+  customer -> api [label="F1: giriş məlumatları,\nköçürmə + Idempotency-Key"];
+  api -> customer [label="F2: JWT, hesablar,\nköçürmə nəticəsi"];
+  admin -> api [label="F3: kassa mədaxili"];
+  auditor -> api [label="F4: audit sorğusu"];
+  api -> auditor [label="F5: audit jurnalı,\nbütövlük nəticəsi"];
+  api -> db [label="F6: parametrli SQL\n(tranzaksiya, kilid)"];
+  db -> api [label="F7: sorğu nəticələri"];
+  cfg -> api [label="F8: JWT/HMAC açarları,\nDB bağlantısı"];
 }
