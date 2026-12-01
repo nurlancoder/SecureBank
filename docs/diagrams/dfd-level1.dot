@@ -1,0 +1,42 @@
+digraph DFD1 {
+  graph [rankdir=TB, fontname="Inter", fontsize=20, labelloc=t, label="DFD Səviyyə 1 — SecureBank API daxili prosesləri\n ", pad=0.4, nodesep=0.7, ranksep=0.9, splines=true];
+  node  [fontname="Inter", fontsize=12];
+  edge  [fontname="Inter", fontsize=10, color="#455A64", fontcolor="#263238"];
+
+  { rank=same;
+    customer [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Müştəri", width=1.8, height=0.7];
+    admin    [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Admin / Auditor", width=1.8, height=0.7];
+  }
+
+  subgraph cluster_api {
+    label="TB1: Server tərəfi — bütün giriş verilənləri etibarsız sayılır"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
+    node [shape=circle, style="filled,bold", fillcolor="#FFF3E0", color="#E65100", fixedsize=true, width=1.7];
+    { rank=same; p1 [label="1.0\nAutentifikasiya\n(JWT, lockout,\nrate limit)"]; p2 [label="2.0\nHesablar və\ntarixçə\n(IDOR yoxlaması)"]; p3 [label="3.0\nIdempotency\nyoxlaması"]; p6 [label="6.0\nİnzibati /\nAudit (RBAC)"]; }
+    { rank=same; p4 [label="4.0\nKöçürmə emalı\n(kilid + atomar\ntranzaksiya)"]; p5 [label="5.0\nAudit jurnalı\n(HMAC zənciri)"]; }
+  }
+
+  subgraph cluster_db {
+    label="TB2: Verilənlər bazası (PostgreSQL)"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
+    node [shape=plain, fontsize=12];
+    { rank=same; d1 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D1</B></TD><TD>users</TD></TR></TABLE>>]; d5 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D5</B></TD><TD>audit_logs</TD></TR></TABLE>>]; d4 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D4</B></TD><TD>idempotency_records</TD></TR></TABLE>>]; d3 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D3</B></TD><TD>transfers + ledger</TD></TR></TABLE>>]; d2 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D2</B></TD><TD>accounts</TD></TR></TABLE>>]; d1 -> d5 -> d4 -> d3 -> d2 [style=invis]; }
+  }
+
+  customer -> p1 [label=" 1. login / JWT", dir=both];
+  customer -> p2 [label=" 2. GET hesab + JWT"];
+  customer -> p3 [label=" 3. POST köçürmə\n + Idempotency-Key"];
+  admin -> p6 [label=" deposit, audit"];
+
+  p3 -> p4 [label=" yeni açar"];
+  p4 -> customer [label=" 4. 201 / 422", constraint=false, style=dashed];
+  p4 -> p5 [label=" hadisə"];
+  p1 -> p5 [label=" giriş hadisələri", style=dashed, constraint=false];
+
+  p1 -> d1 [label=" PBKDF2"];
+  p2 -> d2 [label=" owner_id = sub"];
+  p2 -> d3 [label=" parametrli SQL"];
+  p3 -> d4 [label=" INSERT…ON CONFLICT"];
+  p4 -> d2 [label=" FOR UPDATE"];
+  p4 -> d3 [label=" debit + kredit"];
+  p5 -> d5 [label=" append-only"];
+  p6 -> d5 [label=" verify", constraint=false];
+}

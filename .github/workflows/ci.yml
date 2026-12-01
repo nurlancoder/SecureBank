@@ -1,0 +1,60 @@
+name: CI — build, security checks, tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1"   # hər bazar ertəsi asılılıqların təhlükəsizlik yoxlaması
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: securebank
+          POSTGRES_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'ci_only_password' }}
+          POSTGRES_DB: securebank_test
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U securebank"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+
+    env:
+      SECUREBANK_TEST_DB: Host=localhost;Port=5432;Database=securebank_test;Username=securebank;Password=${{ secrets.CI_DB_PASSWORD || 'ci_only_password' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (warnings as errors)
+        run: dotnet build --no-restore -c Release -warnaserror
+
+      - name: Dependency vulnerability scan (NuGet advisory DB)
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          if grep -qE "has the following vulnerable packages" vuln.txt; then
+            echo "::error::Həssas NuGet paketləri aşkarlandı"; exit 1
+          fi
+
+      - name: Tests (security & integration)
+        run: dotnet test --no-build -c Release --logger "trx;LogFileName=results.trx" --logger "console;verbosity=normal"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"

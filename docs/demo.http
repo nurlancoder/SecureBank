@@ -1,0 +1,69 @@
+### SecureBank API — əl ilə sınaq üçün sorğular
+### Visual Studio 2022, Rider və ya VS Code "REST Client" əlavəsi ilə işləyir.
+@base = https://localhost:7180
+
+### 1. Giriş (alice)
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "alice", "password": "Alice#Demo2026" }
+
+###
+@token = {{login.response.body.accessToken}}
+
+### 2. Öz hesablarım
+GET {{base}}/api/accounts
+Authorization: Bearer {{token}}
+
+### 3. Təhlükəsiz köçürmə (Idempotency-Key ilə). Eyni sorğunu 2-ci dəfə göndərin → "Idempotent-Replayed: true"
+POST {{base}}/api/transfers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: 6f1c2b8e-3d4a-4f5b-9c7d-0e1f2a3b4c5d
+
+{
+  "fromAccountId": "20000000-0000-0000-0000-000000000001",
+  "toAccountNumber": "AZ21SBNK00000000000000000003",
+  "amount": 20.00,
+  "currency": "AZN",
+  "description": "Kommunal ödəniş"
+}
+
+### 4. Mənfi məbləğ → 400
+POST {{base}}/api/transfers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{ "fromAccountId": "20000000-0000-0000-0000-000000000001", "toAccountNumber": "AZ21SBNK00000000000000000003", "amount": -30, "currency": "AZN" }
+
+### 5. Əməliyyat tarixçəsi (SQL Injection cəhdi təsirsizdir)
+GET {{base}}/api/accounts/20000000-0000-0000-0000-000000000001/transactions?search=%25'%20OR%201%3D1%20--
+Authorization: Bearer {{token}}
+
+### 6. IDOR cəhdi — bob kimi daxil olub alice-in hesabını oxumaq → 404
+# @name loginBob
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "bob", "password": "Bob#Demo2026!" }
+
+###
+GET {{base}}/api/accounts/20000000-0000-0000-0000-000000000001
+Authorization: Bearer {{loginBob.response.body.accessToken}}
+
+### 7. ⚠ Eyni IDOR ZƏİF endpoint-də → 200 (problem)
+GET {{base}}/api/demo/vulnerable/accounts/20000000-0000-0000-0000-000000000001
+Authorization: Bearer {{loginBob.response.body.accessToken}}
+
+### 8. Audit jurnalının bütövlüyü (auditor)
+# @name loginAuditor
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "auditor", "password": "Auditor#Demo2026" }
+
+###
+GET {{base}}/api/admin/audit-logs/verify
+Authorization: Bearer {{loginAuditor.response.body.accessToken}}
