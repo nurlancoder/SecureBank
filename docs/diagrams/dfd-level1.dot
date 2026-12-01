@@ -1,42 +1,46 @@
-digraph DFD1 {
-  graph [rankdir=TB, fontname="Inter", fontsize=20, labelloc=t, label="DFD Səviyyə 1 — SecureBank API daxili prosesləri\n ", pad=0.4, nodesep=0.7, ranksep=0.9, splines=true];
-  node  [fontname="Inter", fontsize=12];
-  edge  [fontname="Inter", fontsize=10, color="#455A64", fontcolor="#263238"];
-
-  { rank=same;
-    customer [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Müştəri", width=1.8, height=0.7];
-    admin    [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Admin / Auditor", width=1.8, height=0.7];
+digraph L1 {
+  graph [fontname="Inter", pad=0.35, newrank=true, bgcolor="white"];
+  node [fontname="Inter", fontcolor="#1F2328"];
+  edge [fontname="Inter", fontsize=10.5, color="#3D4654", fontcolor="#1F2328", arrowsize=0.75, penwidth=1.1];
+  graph [rankdir=LR, nodesep=0.45, ranksep=0.95, splines=true];
+  customer [shape=box, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.45, height=1.15, fontsize=13, label="Müştəri"];
+  admin [shape=box, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.45, height=1.15, fontsize=13, label="Admin /\nAuditor"];
+  subgraph cluster_tb1 { label="TB1 · Server (bütün giriş verilənləri etibarsız sayılır)"; style="dashed"; color="#B42318"; penwidth=1.6; fontcolor="#B42318"; fontsize=12; labeljust=l;
+    p1 [shape=circle, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.55, fontsize=12.5, label="1.0\nAutentifi-\nkasiya"];
+    p3 [shape=circle, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.55, fontsize=12.5, label="3.0\nIdempotency\nyoxlaması"];
+    p2 [shape=circle, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.55, fontsize=12.5, label="2.0\nHesablar və\ntarixçə"];
+    p4 [shape=circle, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.55, fontsize=12.5, label="4.0\nKöçürmə\nemalı"];
+    p5 [shape=circle, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.55, fontsize=12.5, label="5.0\nAudit\njurnalı"];
+    p6 [shape=circle, style="filled", fillcolor="#FFFFFF", color="#1B2A41", penwidth=1.6, fixedsize=true, width=1.55, fontsize=12.5, label="6.0\nİnzibati və\naudit sorğuları"];
   }
-
-  subgraph cluster_api {
-    label="TB1: Server tərəfi — bütün giriş verilənləri etibarsız sayılır"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
-    node [shape=circle, style="filled,bold", fillcolor="#FFF3E0", color="#E65100", fixedsize=true, width=1.7];
-    { rank=same; p1 [label="1.0\nAutentifikasiya\n(JWT, lockout,\nrate limit)"]; p2 [label="2.0\nHesablar və\ntarixçə\n(IDOR yoxlaması)"]; p3 [label="3.0\nIdempotency\nyoxlaması"]; p6 [label="6.0\nİnzibati /\nAudit (RBAC)"]; }
-    { rank=same; p4 [label="4.0\nKöçürmə emalı\n(kilid + atomar\ntranzaksiya)"]; p5 [label="5.0\nAudit jurnalı\n(HMAC zənciri)"]; }
+  subgraph cluster_tb2 { label="TB2 · Verilənlər bazası (PostgreSQL)"; style="dashed"; color="#B42318"; penwidth=1.6; fontcolor="#B42318"; fontsize=12; labeljust=l;
+    d1 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" COLOR="#1B2A41"><TR><TD SIDES="TB" CELLPADDING="9" WIDTH="150"><FONT POINT-SIZE="13"><B>D1</B>   users</FONT></TD></TR></TABLE>>, shape=plain];
+    d4 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" COLOR="#1B2A41"><TR><TD SIDES="TB" CELLPADDING="9" WIDTH="150"><FONT POINT-SIZE="13"><B>D4</B>   idempotency_records</FONT></TD></TR></TABLE>>, shape=plain];
+    d2 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" COLOR="#1B2A41"><TR><TD SIDES="TB" CELLPADDING="9" WIDTH="150"><FONT POINT-SIZE="13"><B>D2</B>   accounts</FONT></TD></TR></TABLE>>, shape=plain];
+    d3 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" COLOR="#1B2A41"><TR><TD SIDES="TB" CELLPADDING="9" WIDTH="150"><FONT POINT-SIZE="13"><B>D3</B>   transfers, ledger</FONT></TD></TR></TABLE>>, shape=plain];
+    d5 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" COLOR="#1B2A41"><TR><TD SIDES="TB" CELLPADDING="9" WIDTH="150"><FONT POINT-SIZE="13"><B>D5</B>   audit_logs</FONT></TD></TR></TABLE>>, shape=plain];
   }
-
-  subgraph cluster_db {
-    label="TB2: Verilənlər bazası (PostgreSQL)"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
-    node [shape=plain, fontsize=12];
-    { rank=same; d1 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D1</B></TD><TD>users</TD></TR></TABLE>>]; d5 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D5</B></TD><TD>audit_logs</TD></TR></TABLE>>]; d4 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D4</B></TD><TD>idempotency_records</TD></TR></TABLE>>]; d3 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D3</B></TD><TD>transfers + ledger</TD></TR></TABLE>>]; d2 [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#2E7D32" BGCOLOR="#E8F5E9"><TR><TD><B>D2</B></TD><TD>accounts</TD></TR></TABLE>>]; d1 -> d5 -> d4 -> d3 -> d2 [style=invis]; }
-  }
-
-  customer -> p1 [label=" 1. login / JWT", dir=both];
-  customer -> p2 [label=" 2. GET hesab + JWT"];
-  customer -> p3 [label=" 3. POST köçürmə\n + Idempotency-Key"];
-  admin -> p6 [label=" deposit, audit"];
-
-  p3 -> p4 [label=" yeni açar"];
-  p4 -> customer [label=" 4. 201 / 422", constraint=false, style=dashed];
-  p4 -> p5 [label=" hadisə"];
-  p1 -> p5 [label=" giriş hadisələri", style=dashed, constraint=false];
-
-  p1 -> d1 [label=" PBKDF2"];
-  p2 -> d2 [label=" owner_id = sub"];
-  p2 -> d3 [label=" parametrli SQL"];
-  p3 -> d4 [label=" INSERT…ON CONFLICT"];
-  p4 -> d2 [label=" FOR UPDATE"];
-  p4 -> d3 [label=" debit + kredit"];
-  p5 -> d5 [label=" append-only"];
-  p6 -> d5 [label=" verify", constraint=false];
+  { rank=same; p1; p3; p2; }
+  { rank=same; p4; p5; p6; }
+  { rank=same; d1; d4; d2; d3; d5; }
+  customer -> p1 [label="F1: username, parol"];
+  p1 -> customer [label="F2: JWT"];
+  customer -> p2 [label="F3: hesab sorğusu + JWT"];
+  p2 -> customer [label="F4: hesab, tarixçə"];
+  customer -> p3 [label="F5: köçürmə + Idempotency-Key"];
+  p3 -> customer [label="F6: 201 / 422 / təkrar cavab"];
+  p1 -> d1 [label="F7: heş yoxlaması, sayğac"];
+  p3 -> d4 [label="F8: INSERT … ON CONFLICT"];
+  p3 -> p4 [label="F9: yeni köçürmə"];
+  p4 -> d2 [label="F10: FOR UPDATE, UPDATE balance"];
+  p4 -> d3 [label="F11: transfer, debet + kredit"];
+  p2 -> d2 [label="F12: owner_id = sub"];
+  p2 -> d3 [label="F13: tarixçə (parametrli)"];
+  p4 -> p5 [label="F14: maliyyə hadisəsi"];
+  p1 -> p5 [label="F15: giriş hadisəsi"];
+  p5 -> d5 [label="F16: append-only yazı"];
+  admin -> p6 [label="F17: mədaxil, audit sorğusu"];
+  p6 -> admin [label="F18: audit, verify nəticəsi"];
+  p6 -> d5 [label="F19: oxu, HMAC yoxlaması"];
+  p6 -> d2 [label="F20: mədaxil"];
 }
