@@ -6,6 +6,8 @@ namespace SecureBank.Api.Dtos;
 // DTO-lar: API yalnız bu sahələri qəbul edir. JSON-da əlavə (naməlum) sahə olarsa,
 // sorğu 400 ilə rədd edilir (UnmappedMemberHandling.Disallow) — Mass Assignment-ə qarşı.
 // Daxili sahələr (role, balance, ownerId, status) heç bir giriş DTO-sunda yoxdur.
+// Məbləğ limitləri InvariantCulture ilə oxunur: az-Latn-AZ kimi onluq vergüllü
+// regional parametrlərdə "0.01" sətri düzgün çevrilsin (əks halda validasiya 500 verir).
 // ============================================================================
 
 // ---------- Auth ----------
@@ -63,7 +65,7 @@ public sealed class CreateTransferRequest
 
     /// <summary>Məbləğ: 0.01 – 10 000, ən çox 2 onluq rəqəm. Limit serverdə də yoxlanılır.</summary>
     /// <example>80.00</example>
-    [Range(typeof(decimal), "0.01", "1000000"), MaxDecimalPlaces(2)]
+    [Range(typeof(decimal), "0.01", "1000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true), MaxDecimalPlaces(2)]
     public decimal Amount { get; init; }
 
     /// <example>AZN</example>
@@ -87,7 +89,7 @@ public sealed record TransferDetailsResponse(
 public sealed class DepositRequest
 {
     /// <example>250.00</example>
-    [Range(typeof(decimal), "0.01", "1000000"), MaxDecimalPlaces(2)]
+    [Range(typeof(decimal), "0.01", "1000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true), MaxDecimalPlaces(2)]
     public decimal Amount { get; init; }
 
     /// <example>Kassada nağd mədaxil</example>

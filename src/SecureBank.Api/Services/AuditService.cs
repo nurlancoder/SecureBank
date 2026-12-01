@@ -77,7 +77,7 @@ public sealed class AuditService(NpgsqlDataSource dataSource, IOptions<AuditOpti
         var canonical = JsonSerializer.Serialize(new object?[]
         {
             log.PrevHash,
-            log.OccurredAt.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'"),
+            log.OccurredAt.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'", System.Globalization.CultureInfo.InvariantCulture),
             log.UserId?.ToString(),
             log.Username,
             log.Action,
