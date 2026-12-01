@@ -1,0 +1,15 @@
+# Asılılıqların avtomatik yenilənməsi və təhlükəsizlik yamaqları
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      identitymodel:
+        patterns: [ "Microsoft.IdentityModel.*", "System.IdentityModel.*" ]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

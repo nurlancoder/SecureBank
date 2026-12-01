@@ -1,0 +1,29 @@
+digraph DFD0 {
+  graph [rankdir=LR, fontname="Inter", fontsize=20, labelloc=t, label="DFD Səviyyə 0 — Kontekst diaqramı: SecureBank API\n ", pad=0.4, nodesep=0.8, ranksep=1.4, bgcolor="white"];
+  node  [fontname="Inter", fontsize=13];
+  edge  [fontname="Inter", fontsize=11, color="#455A64", fontcolor="#263238"];
+
+  customer [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Müştəri\n(Customer)", width=1.8, height=0.9];
+  admin    [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Bank operatoru\n(Admin)", width=1.8, height=0.9];
+  auditor  [shape=box, style="filled,bold", fillcolor="#E3F2FD", color="#1565C0", label="Daxili auditor\n(Auditor)", width=1.8, height=0.9];
+
+  subgraph cluster_tb {
+    label="Etibar sərhədi: server (HTTPS + JWT)"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
+    api [shape=circle, style="filled,bold", fillcolor="#FFF3E0", color="#E65100", label="0\nSecureBank\nAPI", width=2.2, fixedsize=true, fontsize=15];
+  }
+
+  subgraph cluster_db {
+    label="Etibar sərhədi: verilənlər bazası"; style="dashed,rounded"; color="#C62828"; fontcolor="#C62828"; fontsize=12;
+    db [shape=record, style="filled", fillcolor="#E8F5E9", color="#2E7D32", label="D | PostgreSQL\n(users, accounts, transfers,\nledger, idempotency, audit)"];
+  }
+  secrets [shape=record, style="filled", fillcolor="#F3E5F5", color="#6A1B9A", label="S | Məxfi konfiqurasiya\n(user-secrets / env)"];
+
+  customer -> api [label="giriş, köçürmə sorğusu\n+ Idempotency-Key"];
+  api -> customer [label="JWT, hesablar,\nköçürmə nəticəsi"];
+  admin -> api [label="kassa mədaxili\n(deposit)"];
+  auditor -> api [label="audit sorğusu,\nbütövlük yoxlaması"];
+  api -> auditor [label="audit jurnalı"];
+  api -> db [label="parametrli SQL\n(tranzaksiya + kilid)"];
+  db -> api [label="nəticələr"];
+  secrets -> api [label="JWT açarı, HMAC açarı,\nDB bağlantısı"];
+}
